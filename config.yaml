@@ -54,3 +54,8 @@ claims:
   c10_real10_hrp_below_cla_p: 0.05  # 10 industries: same
   c11_real49_hrp_below_ivp_p: 0.05  # 49 industries: HRP variance below IVP's
   c12_turnover: true                # HRP turnover below CLA's in both universes
+
+post_hoc:                           # added after the first run; see HISTORY entry 2. Not part of the registered claims.
+  mc_no_shocks:
+    reason: "HRP beat minimum variance in the simulation but not on real returns; the simulation adds one-day shocks of -50% and +200%."
+    shocks: false                   # the same Monte Carlo, same seed, with the four shocks left out
