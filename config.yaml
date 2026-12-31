@@ -1,0 +1,56 @@
+# Pre-registered before any simulation was run or any return data downloaded. Every setting the code uses lives here.
+paper:
+  citation: "Lopez de Prado, M. (2016). Building diversified portfolios that outperform out of sample. Journal of Portfolio Management 42(4), 59-69."
+  doi: "10.3905/jpm.2016.42.4.059"
+  ssrn: "https://ssrn.com/abstract=2708678"
+
+hrp:
+  distance: "sqrt((1 - rho) / 2)"   # Stage 1, p.5
+  linkage: single                   # Appendix A.3 and A.4 call scipy linkage(dist, 'single') on the distance matrix
+  bisection: half_by_count          # Stage 3: |L1| = int(|L| / 2), order preserved
+
+example:                            # Appendix A.3, the numerical example of Exhibits 4-7
+  n_obs: 10000
+  size0: 5
+  size1: 5
+  sigma1: 0.25
+  seed: 12345                       # both numpy and Python's random, as in the paper's code
+  py2_randint: true                 # the paper's code is Python 2: randint(a, b) = a + int(random() * (b - a + 1))
+
+monte_carlo:                        # Appendix A.4
+  n_iters: 10000
+  n_obs: 520
+  size0: 5
+  size1: 5
+  mu0: 0.0
+  sigma0: 0.01                      # the code's value; the text says 10% (p.10). I follow the code.
+  sigma1F: 0.25
+  s_length: 260
+  rebal: 22
+  seed: 2016                        # the paper's Monte Carlo sets no seed
+
+real:                               # my extension: the same three methods plus 1/N on real returns
+  source: "Kenneth French data library, daily value-weighted industry portfolios"
+  universes:
+    ind10: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Industry_Portfolios_daily_CSV.zip"
+    ind49: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip"
+  start: "1990-01-01"
+  end: "2025-12-31"
+  missing_code: -99.99              # industries with any missing day in the sample are dropped
+  s_length: 260                     # same look-back and rebalance as the Monte Carlo
+  rebal: 22
+  bootstrap: {reps: 2000, mean_block: 20, seed: 11}   # stationary bootstrap of daily out-of-sample returns
+
+claims:
+  c1_examples_dp: 4                 # Examples 1-2 distance matrices equal the paper's to 4 decimals
+  c2_cluster_map: true              # the example's perturbation map equals Exhibit 5's
+  c3_weights_pp: 0.01               # every Exhibit 7 weight, all three methods, within 0.01 percentage points
+  c4_sigma_dp: 4                    # sigma_HRP, sigma_CLA and the condition number equal the paper's to 4 decimals
+  c5_top5_pp: 0.01                  # top-5 shares within 0.01 pp, and CLA puts zero weight on 3 assets
+  c6_mc_order: true                 # out-of-sample variance: CLA > IVP > HRP
+  c7_mc_excess_pp: {cla: 15, ivp: 10}   # CLA/HRP - 1 within 15 pp of 72.47%, IVP/HRP - 1 within 10 pp of 38.24%
+  c8_mc_level_rel: 0.10             # each Monte Carlo variance within 10% of the paper's
+  c9_real49_hrp_below_cla_p: 0.05   # 49 industries: HRP variance below CLA's, bootstrap one-sided p below this
+  c10_real10_hrp_below_cla_p: 0.05  # 10 industries: same
+  c11_real49_hrp_below_ivp_p: 0.05  # 49 industries: HRP variance below IVP's
+  c12_turnover: true                # HRP turnover below CLA's in both universes
