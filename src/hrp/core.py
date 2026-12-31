@@ -2,6 +2,8 @@
 variance (the CLA portfolio the paper's code returns). Ported from the paper's Python 2 code to NumPy."""
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import scipy.cluster.hierarchy as sch
 
@@ -20,7 +22,9 @@ def dist_of_dist(d: np.ndarray) -> np.ndarray:
 def tree(corr: np.ndarray, method: str = "single") -> np.ndarray:
     """Linkage matrix. As in the paper's code, scipy receives the N x N distance matrix as N observations, so it
     clusters on the Euclidean distance between its columns, the paper's d-tilde."""
-    return sch.linkage(correl_dist(corr), method)
+    with warnings.catch_warnings():               # scipy warns that a square matrix looks like distances; here it is
+        warnings.simplefilter("ignore")            # meant to be read as observations, exactly as in the paper's code
+        return sch.linkage(correl_dist(corr), method)
 
 
 def quasi_diag(link: np.ndarray) -> list[int]:
@@ -33,7 +37,7 @@ def quasi_diag(link: np.ndarray) -> list[int]:
         for i in order:
             out.extend([link[i - n, 0], link[i - n, 1]] if i >= n else [i])
         order = out
-    return order
+    return [int(i) for i in order]
 
 
 def ivp(cov: np.ndarray) -> np.ndarray:

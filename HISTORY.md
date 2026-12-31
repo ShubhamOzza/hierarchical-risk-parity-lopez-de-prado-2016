@@ -42,3 +42,14 @@ statement holds for daily means, which is probably what the paper meant.
 Figure fixes before committing: percent axes with ticks every 2.5 points rounded to whole numbers (12% shown for
 12.5%), so I moved the ticks to every 5 points; overlapping method names under the Monte Carlo bars; a legend sitting
 on a line in the concentration figure.
+
+## 3. Notebook, documents, tests and the portfolio card
+
+Wrote the notebook builder and executed the notebook, rendered README.md, MODEL_CARD.md and docs/index.html, and added
+tests: the paper's examples, the leaf order against scipy, a two-asset HRP case, the minimum-variance solver against
+scipy's general solver on five random matrices, and the Python 2 column map.
+
+While writing I wanted to say that industry portfolios do not jump like the simulation's assets, so I added the largest
+one-day move in each universe to the results instead of asserting it. I also silenced scipy's warning that the square
+matrix passed to `linkage` looks like a distance matrix: the paper's code passes it on purpose, to be read as
+observations, and the comment in `core.py` says so.

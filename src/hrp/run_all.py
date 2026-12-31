@@ -107,7 +107,9 @@ def main() -> None:
         res["real"][name] = {"n_assets": int(X.shape[1]), "first": str(X.index[0].date()), "last": str(X.index[-1].date()),
                              "first_oos": str(r0.index[0].date()), "n_oos_days": int(len(r0)),
                              "n_rebalances": int(len(bt["cond"])), "cond_median": float(bt["cond"].median()),
-                             "cond_max": float(bt["cond"].max()), "stats": st, "tests": tests, "sub_vol": sub}
+                             "cond_max": float(bt["cond"].max()), "stats": st, "tests": tests, "sub_vol": sub,
+                             "max_abs_day": float(X.abs().to_numpy().max()), "max_abs_day_industry": str(X.abs().max().idxmax()),
+                             "days_over_20pct": int((X.abs() > 0.2).to_numpy().sum())}
 
     claims(res, cfg, tg)
     run = {"ex": ex, "mc_terminal": term, "bts": bts}

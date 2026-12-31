@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does Hierarchical Risk Parity beat minimum variance? Replication of Lopez de Prado (2016)</title>
+<meta name="description" content="A replication of Lopez de Prado (2016) on Hierarchical Risk Parity: the paper's example and Monte Carlo reproduced, then HRP against minimum variance, inverse variance and 1/N on real industry returns.">
+<!-- Generated from docs/index.template.html by tools/render.py. Every number comes from reports/results.json. -->
+<style>
+  :root { --ink: #191919; --ink2: #666666; --accent: #1d5fb0; --deep: #0f2f57; --card: #f3f6fa; --line: #dde3ea; --bg: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8ecf0; --ink2: #a8b2bd; --accent: #7fb2ee; --card: #18212b; --line: #2a3644; --bg: #0f151c; }
+    figure img { background: #fff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; line-height: 1.2; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.hero { background: #0f2f57; color: #fff; padding: 64px 0 48px; }
+  .hero h1 { font-size: clamp(32px, 5vw, 50px); margin: 0 0 12px; }
+  .hero p.lead { font-size: 20px; color: #e3ecf7; max-width: 780px; margin: 0 0 26px; }
+  .hero .meta { color: #a9c4e6; font-size: 15px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn.primary { background: #f47230; color: #191919; }
+  .btn.ghost { border: 1.5px solid #a9c4e6; color: #fff; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 22px; overflow-x: auto; padding: 12px 24px; font-size: 15px; white-space: nowrap; }
+  nav.toc a { text-decoration: none; color: var(--ink2); }
+  section { padding: 48px 0 8px; }
+  section h2 { font-size: 30px; margin: 0 0 8px; }
+  p.sub { color: var(--ink2); max-width: 800px; margin-top: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin: 24px 0; }
+  .stat { background: var(--card); border-radius: 12px; padding: 20px; }
+  .stat .n { font-family: Cambria, Georgia, serif; font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .l { font-weight: 700; }
+  .stat .s { color: var(--ink2); font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; }
+  th { text-align: left; background: #0f2f57; color: #fff; padding: 9px 11px; font-weight: 600; }
+  td { padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .scroll { overflow-x: auto; }
+  figure { margin: 24px 0; }
+  figure img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+  .note { background: var(--card); border-left: 4px solid #f47230; border-radius: 8px; padding: 16px 20px; margin: 24px 0; }
+  code { font-size: 15px; }
+  footer { margin-top: 56px; padding: 28px 0 44px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 14px; }
+</style>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Does Hierarchical Risk Parity beat minimum variance out of sample?</h1>
+    <p class="lead">A replication of Lopez de Prado (2016): the paper's example and Monte Carlo reproduced, then the same test on
+      the Kenneth French 10 and 49 industry portfolios.</p>
+    <div class="btns">
+      <a class="btn primary" href="#results">See the results</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/hierarchical-risk-parity-lopez-de-prado-2016">Code on GitHub</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/hierarchical-risk-parity-lopez-de-prado-2016/blob/main/notebooks/HRP_Replication.ipynb">The notebook</a>
+      <a class="btn ghost" href="https://doi.org/{{config.paper.doi}}">The paper</a>
+    </div>
+    <div class="meta">Shubham Oza &middot; Independent project, paper replication &middot; data to {{results.real.ind49.last}}</div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#results">Results</a><a href="#example">The example</a><a href="#mc">Monte Carlo</a>
+  <a href="#real">Real data</a><a href="#posthoc">Post hoc</a><a href="#limits">Limits</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="results">
+  <h2>Results at a glance</h2>
+  <div class="stats">
+    <div class="stat"><div class="n">{{results.claims.c3_exhibit7_weights.value:.4%}}</div><div class="l">largest gap to the paper's Exhibit 7 weights</div>
+      <div class="s">every weight, all three methods</div></div>
+    <div class="stat"><div class="n">{{results.mc.cla_excess:.1%}}</div><div class="l">CLA's Monte Carlo variance above HRP's</div>
+      <div class="s">paper: {{targets.monte_carlo.cla_excess:.2%}}</div></div>
+    <div class="stat"><div class="n">{{results.real.ind49.tests.hrp_vs_cla.ratio:.2f}}</div><div class="l">HRP variance over minimum variance, 49 industries</div>
+      <div class="s">95% interval {{results.real.ind49.tests.hrp_vs_cla.ci.0:.2f}} to {{results.real.ind49.tests.hrp_vs_cla.ci.1:.2f}}</div></div>
+    <div class="stat"><div class="n">{{results.post_hoc.no_shocks.cla_excess:.1%}}</div><div class="l">CLA over HRP in the Monte Carlo without shocks</div>
+      <div class="s">post hoc</div></div>
+  </div>
+  <p class="sub">{{results.n_pass}} of {{results.n_claims}} pre-registered claims hold.</p>
+  <div class="scroll">{{htmltable:claims}}</div>
+</section>
+
+<section id="example">
+  <h2>The paper's example, reproduced</h2>
+  <p class="sub">With the paper's seed and Python 2's integer draw, the tree, the weights, both portfolio standard deviations
+    and the condition number ({{results.numerical.condition_number:.4f}}) match the paper.</p>
+  <figure><img src="figures/fig1_correlation.png" alt="Correlation matrix of the ten example series before and after quasi-diagonalization"></figure>
+  <figure><img src="figures/fig2_dendrogram.png" alt="Dendrogram of the ten example series under single linkage"></figure>
+  <figure><img src="figures/fig3_weights.png" alt="CLA, HRP and IVP weights on the example, bars for mine and ticks for the paper's Exhibit 7"></figure>
+</section>
+
+<section id="mc">
+  <h2>The Monte Carlo</h2>
+  <p class="sub">Out-of-sample variance: CLA {{results.mc.var.cla:.4f}}, IVP {{results.mc.var.ivp:.4f}}, HRP {{results.mc.var.hrp:.4f}},
+    against the paper's {{targets.monte_carlo.var.cla}}, {{targets.monte_carlo.var.ivp}} and {{targets.monte_carlo.var.hrp}}.</p>
+  <figure><img src="figures/fig4_monte_carlo.png" alt="Monte Carlo variances against the paper's, and the distribution of out-of-sample returns"></figure>
+  <figure><img src="figures/fig5_allocations.png" alt="Weights over twelve rebalances in the first Monte Carlo run for IVP, HRP and CLA"></figure>
+  <div class="scroll">{{htmltable:mc}}</div>
+</section>
+
+<section id="real">
+  <h2>Real industry returns</h2>
+  <p class="sub">Minimum variance has the lowest volatility in both universes; HRP beats inverse variance on 49 industries and
+    ties it on 10, and trades slightly more than minimum variance.</p>
+  <figure><img src="figures/fig6_real_volatility.png" alt="Annualised out-of-sample volatility by method on 10 and 49 industries"></figure>
+  <figure><img src="figures/fig7_concentration.png" alt="Effective number of holdings over time on 49 industries by method"></figure>
+  <div class="scroll">{{htmltable:real49}}</div>
+  <div class="scroll">{{htmltable:tests}}</div>
+</section>
+
+<section id="posthoc">
+  <h2>Post hoc: the simulation without its shocks</h2>
+  <p class="sub">The paper's Monte Carlo plants one-day returns of -50% and +200%. Removed, with the same seed, minimum variance
+    has the lowest variance, the real-data ranking.</p>
+  <div class="scroll">{{htmltable:post_hoc}}</div>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <p class="sub">One historical path per universe, industry portfolios rather than single stocks, no costs. The Monte Carlo
+    uses my seed because the paper gives none.</p>
+</section>
+
+</main>
+
+<footer><div class="wrap">Shubham Oza &middot; <a href="https://shubhamozza.github.io/shubhamoza.github.io/">Portfolio</a> &middot;
+  Every number on this page is generated from reports/results.json.</div></footer>
+</body>
+</html>
