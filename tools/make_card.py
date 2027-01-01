@@ -29,7 +29,7 @@ def thumb(ctx: dict) -> str:
     sim = {k: r["mc"]["var"][k] / r["mc"]["var"]["hrp"] for k in ("cla", "ivp", "hrp")}
     real = {k: r["real"]["ind49"]["stats"][k]["var_daily"] / r["real"]["ind49"]["stats"]["hrp"]["var_daily"] for k in ("cla", "ivp", "hrp")}
     top = max(list(sim.values()) + list(real.values()))
-    y = lambda v: 140 - v / top * 100  # noqa: E731
+    y = lambda v: 140 - v / top * 92  # noqa: E731
     parts = ['<svg viewBox="0 0 320 160" preserveAspectRatio="none">',
              '<text x="160" y="16" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="rgba(20,30,20,.45)" '
              'text-anchor="middle">VARIANCE RELATIVE TO HRP</text>']
